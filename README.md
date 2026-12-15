@@ -1,79 +1,33 @@
-# Video2Slides
+# Video2Slides · 本地修订版
 
-从演讲视频中自动提取 PPT 幻灯片，去重后生成无损 PDF。
+从固定机位的演讲录像中提取图片讲义。无需模型密钥、OCR 或独立显卡。将整个 video2slides 文件夹放入支持 SKILL.md 的技能目录，或直接在本目录执行下方命令。测试环境为 Windows、Python 3.14。
 
-## 核心思路
-
-视频 → 采样帧 → 双哈希去重 → Laplacian 过滤非 slide 帧 → 无损 PDF
-
-去重采用 pHash + dHash 双层判定：pHash 对结构敏感，但学术 PPT 模板统一时容易误判；dHash 对文字内容差异更敏感。两者同时判重才跳过，避免误删。
-
-## 快速开始
-
-```bash
-pip install opencv-python imagehash Pillow img2pdf yt-dlp numpy
+```sh
+python -m pip install -r requirements.txt
+python scripts/run.py "talk.mp4" --output "slides"
 ```
 
-**1. 下载视频**
+打开 slides/slides.pdf。默认先看 quick-001.jpg，每 40 个候选生成一张 quick-*.jpg，顶栏是程序绘制的裁剪预览。仅在有疑问时再看 layout.jpg、带时间的 review-*.jpg 或按 manifest.json 查原图。每次新建空输出目录，不清空已有文件。
 
-```bash
-# B 站 — 必须加 --proxy ""
-yt-dlp --proxy "" -f "bestvideo[height<=1080]+bestaudio/best[height<=1080]" -o "video.mp4" <URL>
+脚本可独立运行。用云端助手操作时，文字调度和视觉复核会消耗模型额度，无需另接视觉插件。通常无需用户确认。助手无法看图时标注自动版未目检。
 
-# YouTube
-yt-dlp -f "bestvideo[height<=1080]+bestaudio/best[height<=1080]" -o "video.mp4" <URL>
-```
+## 调整
 
-**2. 确定 ROI（可选）**
+| 需求 | 用法 |
+|---|---|
+| 只看裁剪位置 | 在命令后加 `--preview`，正式提取换新目录 |
+| 全屏或指定区域 | `--roi 0 0 1 1` 或左、上、右、下的归一化坐标 |
+| 保留逐步动画 | `--keep-builds` |
+| 快速翻页 | `--interval 0.25 --stable 0.45`，会增加误收转场的可能 |
+| 截取指定时段 | `--start 60 --end 480`，单位为秒 |
+| 删除或恢复候选 | `python scripts/curate.py slides --exclude 1 2 --restore 8`，使用拼图编号，生成 final.pdf |
+| 手动画框 | `python scripts/detect_roi.py --extract talk.mp4`，用红框标出 PPT 后运行 `python scripts/detect_roi.py annotated.png --test talk.mp4`，将结果传入 --roi |
+| 回归测试 | `python scripts/test_slides.py` |
 
-全屏录屏跳过此步。画中画/会议直播需裁掉非 PPT 区域：
+## 原理与边界
 
-```bash
-python scripts/detect_roi.py --extract video.mp4    # 输出 draw_roi_here.png
-# 用画图工具在 PPT 区域画红框，保存为 annotated.png
-python scripts/detect_roi.py annotated.png --test video.mp4  # 输出坐标 + 测试图
-```
+从 11 个时间点估计固定长边、常见画幅与白底覆盖率。找不到符合条件的区域就使用全屏。外框发生明显变化时跳过画面。顺序解码，默认对高帧率视频跳过部分非参考帧。在 640×360 副本上数明显变化的像素，保留稳定状态。浅底页面若主要增加深色内容、很少擦除旧内容且顶部稳定，就把早期步骤另存到 merged/。最后从原始尺寸彩色帧裁剪，使用 img2pdf 导出。
 
-**3. 提取幻灯片**
+适合固定分屏、浅底、静态讲义。深色底、移动布局、实拍投影、持续视频或移动字幕需要人工核对。微小数字、短暂闪页可能漏掉。增量法无法理解语义，遮盖、重排或高亮仍可能多留几张。超长视频建议分段，候选缩略图会占用内存。
 
-```bash
-# 整帧提取
-python scripts/extract_slides.py video.mp4 --output slides/
-
-# 指定 ROI
-python scripts/extract_slides.py video.mp4 --roi 0.085 0.185 0.691 0.788 --output slides/
-```
-
-**4. 画质优化（可选）**
-
-ROI 裁剪后宽度 >= 1920 通常不需要：
-
-```bash
-python scripts/upscale_slides.py slides/ --output slides_upscaled/
-```
-
-**5. 生成 PDF**
-
-```bash
-python scripts/generate_pdf.py slides/ --output output.pdf
-```
-
-使用 img2pdf 将 PNG 字节流直接嵌入 PDF，零重编码。不要用 PIL 生成 PDF，即使 quality=100 也会重新 JPEG 编码导致文字模糊。
-
-## 目录结构
-
-```
-video2slides/
-├── SKILL.md              # Skill 定义（触发词、完整 SOP、踩坑记录）
-├── README.md
-├── LICENSE
-└── scripts/
-    ├── detect_roi.py     # ROI 检测（红框标注 + HSV 提取）
-    ├── extract_slides.py # Slide 提取 + pHash/dHash 双哈希去重
-    ├── upscale_slides.py # 画质优化（dnn_superres / Lanczos+USM）
-    └── generate_pdf.py   # img2pdf 无损 PDF 生成
-```
-
-## 许可证
-
-MIT
+旧入口 extract_slides.py 调用新版，原双哈希和锐度阈值参数已移除。保留独立的 generate_pdf.py 和 upscale_slides.py，不默认放大。旧版见 [65b2a77](https://github.com/sumerene/video2slides/tree/65b2a77)。
