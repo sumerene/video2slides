@@ -1,4 +1,4 @@
-# Video2Slides · 本地修订版
+# Video2Slides
 
 从固定机位的演讲录像中提取图片讲义。无需模型密钥、OCR 或独立显卡。将整个 video2slides 文件夹放入支持 SKILL.md 的技能目录，或直接在本目录执行下方命令。测试环境为 Windows、Python 3.14。
 
@@ -9,7 +9,9 @@ python scripts/run.py "talk.mp4" --output "slides"
 
 打开 slides/slides.pdf。默认先看 quick-001.jpg，每 40 个候选生成一张 quick-*.jpg，顶栏是程序绘制的裁剪预览。仅在有疑问时再看 layout.jpg、带时间的 review-*.jpg 或按 manifest.json 查原图。每次新建空输出目录，不清空已有文件。
 
-脚本可独立运行。用云端助手操作时，文字调度和视觉复核会消耗模型额度，无需另接视觉插件。通常无需用户确认。助手无法看图时标注自动版未目检。
+脚本自动定位课件并在预览上画红框。AI Agent 复核裁剪和选页，通常无需用户手动画框或逐次确认。云端模型的文字调度和看图会消耗额度。无法看图时保留自动版，注明未做视觉复核。
+
+**CodeBuddy CLI** 使用 `ViewImage` 查看图片，使用 `Read` 读取文字文件。非交互模式下，若设置了工具白名单，请同时允许这两个工具及必要的脚本命令。其他 AI Agent 可使用各自的看图工具。详见 [SKILL.md](SKILL.md)。
 
 ## 调整
 
