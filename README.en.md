@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sumerene/video2slides/archive/refs/heads/master.zip"><strong>Download Skill (ZIP)</strong></a>　·　<a href="https://gh-proxy.com/https://github.com/sumerene/video2slides/archive/refs/heads/master.zip">Mirror (third-party)</a>　·　<a href="README.md">简体中文</a>
+  <a href="README.md">简体中文</a> · <strong>English</strong> · <a href="README.ja.md">日本語</a> · <a href="README.es.md">Español</a>
 </p>
 
 <p align="center">
@@ -16,6 +16,8 @@
 **In one test**, a [25-minute 1080p recording](https://www.youtube.com/watch?v=_pLaV6SXmEs) yielded **33 slides** in **76 seconds**, including visual review and excluding the download. Estimated cost at DeepSeek’s off-peak rates was **CNY 0.05**.
 
 ## Install and use
+
+**[Download Skill (ZIP)](https://github.com/sumerene/video2slides/archive/refs/heads/master.zip)** · [Mirror (third-party)](https://gh-proxy.com/https://github.com/sumerene/video2slides/archive/refs/heads/master.zip)
 
 Put the downloaded ZIP and your video in one folder. Open the folder in your AI agent and send this prompt.
 

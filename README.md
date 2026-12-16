@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sumerene/video2slides/archive/refs/heads/master.zip"><strong>下载 Skill</strong></a>　·　<a href="https://gh-proxy.com/https://github.com/sumerene/video2slides/archive/refs/heads/master.zip">国内备用下载（第三方）</a>　·　<a href="README.en.md">English</a>
+  <strong>简体中文</strong> · <a href="README.en.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.es.md">Español</a>
 </p>
 
 <p align="center">
@@ -16,6 +16,8 @@
 **实测**　[25 分钟录像](https://www.youtube.com/watch?v=_pLaV6SXmEs) → **33 页讲义**，用时 **76 秒**（含复核，不含下载），按 DeepSeek 低谷价估算约 **5 分钱**。
 
 ## 安装和使用
+
+**[下载 Skill（ZIP）](https://github.com/sumerene/video2slides/archive/refs/heads/master.zip)** · [国内备用下载（第三方）](https://gh-proxy.com/https://github.com/sumerene/video2slides/archive/refs/heads/master.zip)
 
 把下载的 ZIP 和视频放在同一个文件夹里。用 AI Agent 打开该文件夹，发送下面这段话。
 
