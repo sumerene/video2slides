@@ -13,7 +13,7 @@
 
 **Video2Slides** es una habilidad (skill) para agentes de IA que extrae las diapositivas de clases y conferencias grabadas. Genera un PDF y guarda cada diapositiva como imagen a su resolución original.
 
-**Prueba**　De una [grabación de 25 minutos](https://www.youtube.com/watch?v=_pLaV6SXmEs) obtuvimos **33 páginas** en **76 segundos**, incluida la revisión visual y sin contar la descarga. El coste estimado con la tarifa de DeepSeek en horario de baja demanda fue de **0,05 CNY**.
+**Prueba**　De una [grabación de 25 minutos](https://www.youtube.com/watch?v=_pLaV6SXmEs) obtuvimos **33 páginas** en **76 segundos**, incluida la revisión visual y sin contar la descarga ni la mejora de imagen. El coste estimado con la tarifa de DeepSeek en horario de baja demanda fue de **0,05 CNY**.
 
 ## Instalación y uso
 
@@ -55,6 +55,8 @@ Quita la presentación del evento y dime dónde guardaste el PDF y las imágenes
 **Recorte automático.** El script localiza los bordes de las diapositivas en 11 momentos del vídeo y marca el recorte en rojo en la vista previa. Normalmente no hace falta confirmarlo.
 
 **Compara miniaturas y guarda las imágenes a resolución original.** Cada medio segundo, el script compara los títulos y el texto para distinguir una animación de un cambio de diapositiva. Guarda la imagen cuando se estabiliza.
+
+**Texto pequeño más legible.** Si el recorte mide menos de 1920 píxeles de ancho, el script duplica las dimensiones de la imagen y mejora la nitidez solo en el PDF. Los PNG originales se conservan. Para desactivar la mejora, pide a la IA que use las imágenes originales en el PDF.
 
 **Revisión visual selectiva.** La IA revisa una vista general y solo abre las imágenes que plantean dudas. En esta prueba vio cuatro imágenes en total. Tras quitar páginas, vuelve a generar el PDF con las imágenes guardadas.
 

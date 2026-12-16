@@ -13,7 +13,7 @@
 
 **Video2Slides** is an AI agent skill that extracts slides from recorded talks and classes. It saves a PDF handout and a full-resolution image of each slide.
 
-**In one test**, a [25-minute 1080p recording](https://www.youtube.com/watch?v=_pLaV6SXmEs) yielded **33 slides** in **76 seconds**, including visual review and excluding the download. Estimated cost at DeepSeek’s off-peak rates was **CNY 0.05**.
+**In one test**, a [25-minute 1080p recording](https://www.youtube.com/watch?v=_pLaV6SXmEs) yielded **33 slides** in **76 seconds**, including visual review but excluding download and image enhancement. Estimated cost at DeepSeek’s off-peak rates was **CNY 0.05**.
 
 ## Install and use
 
@@ -54,6 +54,8 @@ Tell me where you saved the PDF and individual slide images.
 **Automatic cropping.** The script samples 11 points in the video to locate the slide boundaries. It outlines the crop in red on the preview. Manual confirmation is rarely needed.
 
 **Small previews, full-resolution slides.** Every half second, the script compares thumbnails for changes in the title and body. It distinguishes gradual additions from slide changes and saves a full-resolution crop once the image settles.
+
+**Clearer small text.** For crops narrower than 1920 pixels, the script doubles the image dimensions and sharpens the PDF pages. The original PNGs stay untouched. To skip enhancement, ask the agent to “use the original images for the PDF.”
 
 **Selective visual review.** The agent checks an overview and opens individual images only when needed. It viewed just four images in this test. It then rebuilt the PDF from the saved slides.
 

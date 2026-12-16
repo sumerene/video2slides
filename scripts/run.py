@@ -6,8 +6,8 @@ from pathlib import Path
 
 import av
 import cv2 as cv
-import img2pdf
 import numpy as np
+from handout import should_enhance, write_handout
 from layout import preview
 
 
@@ -114,7 +114,7 @@ def overview(items, out):
         cv.imencode('.jpg',sheet,[cv.IMWRITE_JPEG_QUALITY,92])[1].tofile(str(out/f'review-{i//24+1}.jpg'))
 
 
-def export(states,out,merge):
+def export(states,out,merge,enhance=False):
     history, log, pictures, files = [], [], [], []
     pending = None
 
@@ -160,8 +160,7 @@ def export(states,out,merge):
         quick_review([(p,row['decision']) for (p,_),row in zip(pictures,log)],out)
     if not files:
         raise ValueError('No stable pages found. Check layout.jpg and --roi.')
-    with (out/'slides.pdf').open('wb') as pdf:
-        img2pdf.convert(*files,outputstream=pdf)
+    write_handout(files, out/'slides.pdf', enhance)
     return log,len(files)
 
 
@@ -175,6 +174,8 @@ def main():
     parser.add_argument('--interval',type=float,default=.5)
     parser.add_argument('--stable',type=float,default=.9)
     parser.add_argument('--keep-builds',action='store_true')
+    parser.add_argument('--no-enhance', action='store_true',
+                        help='Embed original PNGs even for crops narrower than 1920 px')
     parser.add_argument('--preview',action='store_true')
     a = parser.parse_args()
     if not a.interval>0 or not a.stable>=0:
@@ -190,12 +191,14 @@ def main():
     if a.preview:
         return
     frames = samples(a.video,box,a.start,end,a.interval,context)
-    log,n = export(stable(frames,a.stable,a.interval),out,not a.keep_builds)
+    enhance = not a.no_enhance and should_enhance(box)
+    log,n = export(stable(frames,a.stable,a.interval),out,not a.keep_builds,enhance)
     elapsed = round(time.perf_counter()-tick,2)
     report = dict(size=size,roi=box,fps=fps,start=a.start,end=end,interval=a.interval,
-                  stable=a.stable,seconds=elapsed,pages=n,states=log)
+                  stable=a.stable,seconds=elapsed,pages=n,pdf_enhanced=enhance,states=log)
     (out/'manifest.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
     print(f'{len(log)} states -> {n} pages in {elapsed}s: {out / "slides.pdf"}')
+    print('PDF: 2x enhanced JPEG' if enhance else 'PDF: original PNG')
     print(f'Quick review: {(len(log)+39)//40} sheet(s), starting at {out / "quick-001.jpg"}')
 
 

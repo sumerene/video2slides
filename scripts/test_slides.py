@@ -6,6 +6,7 @@ import cv2 as cv
 import numpy as np
 from run import export, relation, stable
 from layout import locate
+from handout import should_enhance, write_handout
 
 
 def page(lines, title='Lecture'):
@@ -16,6 +17,22 @@ def page(lines, title='Lecture'):
 
 
 class Checks(unittest.TestCase):
+    def test_pdf_enhancement(self):
+        self.assertTrue(should_enhance((400, 0, 2319, 1080)))
+        self.assertFalse(should_enhance((400, 0, 2320, 1080)))
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d)
+            png = folder / '课件.png'
+            original = cv.imencode('.png', page(['Small numbers: 2.19%']))[1].tobytes()
+            png.write_bytes(original)
+            for enhance, codec in [(True, b'DCTDecode'), (False, b'FlateDecode')]:
+                target = folder / f'{enhance}.pdf'
+                write_handout([str(png)], target, enhance)
+                self.assertIn(codec, target.read_bytes())
+                self.assertEqual(png.read_bytes(), original)
+                with self.assertRaises(FileExistsError):
+                    write_handout([str(png)], target, enhance)
+
     def test_titles_and_replacements(self):
         a = page(['first','second'])
         self.assertEqual(relation(a,page(['first','second'],'Results')),'page')
